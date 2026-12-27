@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="Tagger.Core/Tagger.Core.csproj" Id="95455788-ae0e-4bb9-b603-948cffca9a67" />
+  <Project Path="Tagger.Desktop/Tagger.Desktop.csproj" />
   <Project Path="Tagger/Tagger.csproj" />
 </Solution>

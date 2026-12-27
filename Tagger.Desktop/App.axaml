@@ -1,0 +1,86 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Tagger.Desktop.App"
+             xmlns:local="using:Tagger.Desktop"
+             RequestedThemeVariant="Default">
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+
+        <Style Selector="GridSplitter.fluent-grip">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="3">
+                        <Border Name="PART_Grip"
+                                CornerRadius="4"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource ControlStrongFillColorDefaultBrush}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+
+            <Style Selector="^[ResizeDirection=Columns] /template/ Border#PART_Grip">
+                <Setter Property="Width" Value="5"/>
+                <Setter Property="Height" Value="30"/>
+            </Style>
+
+            <Style Selector="^[ResizeDirection=Rows] /template/ Border#PART_Grip">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="5"/>
+            </Style>
+
+            <Style Selector="^:pointerover /template/ Border#PART_Border">
+                <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style Selector="^:pressed /template/ Border#PART_Border">
+                <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+            </Style>
+        </Style>
+    </Application.Styles>
+
+    <Application.Resources>
+
+        <ResourceDictionary>
+            <FontFamily x:Key="SymbolThemeFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="RightTagPanelBackgroundBrush" Color="#D9F9F9F9"/>
+                    <SolidColorBrush x:Key="RightTagPanelBorderBrush" Color="#1F000000"/>
+
+                    <!--InfoBar-->
+                    <SolidColorBrush x:Key="InfoBarBackgroundBrush" Color="#F3F3F3"/>
+                    <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#E5E5E5"/>
+                    <SolidColorBrush x:Key="InfoBarIconBrush" Color="#0066B3"/>
+                    <SolidColorBrush x:Key="InfoBarTextBrush" Color="#242424"/>
+                    <SolidColorBrush x:Key="InfoBarCloseBrush" Color="#5F5F5F"/>
+                    <SolidColorBrush x:Key="InfoBarBackgroundButtonBrush" Color="#E5E7EB"/>
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="RightTagPanelBackgroundBrush" Color="#D92C2C2C"/>
+                    <SolidColorBrush x:Key="RightTagPanelBorderBrush" Color="#1FFFFFFF"/>
+
+                    <!--InfoBar-->
+                    <SolidColorBrush x:Key="InfoBarBackgroundBrush" Color="#2D2D30"/>
+                    <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#454545"/>
+                    <SolidColorBrush x:Key="InfoBarIconBrush" Color="#60CDFF"/>
+                    <SolidColorBrush x:Key="InfoBarTextBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="InfoBarCloseBrush" Color="#A0A0A0"/>
+                    <SolidColorBrush x:Key="InfoBarBackgroundButtonBrush" Color="#26FFFFFF"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

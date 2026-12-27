@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="using:Tagger.Desktop.Converters"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.ToolBarView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Resources>
+        <converters:WidthConverter x:Key="WidthConverter"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Button.pinButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="3,0,-3,0"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="pinBorder"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Background="Transparent"
+                                          Content="{TemplateBinding Content}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          RenderTransformOrigin="50%,50%"
+                                          RenderTransform="scale(1.0) translateY(0px)">
+                            <ContentPresenter.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                                    <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+                                </Transitions>
+                            </ContentPresenter.Transitions>
+                        </ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="RenderTransform" Value="scale(1.15) translateY(0px)"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.05"/>
+                    </Transitions>
+                </Setter>
+                <Setter Property="RenderTransform" Value="scale(0.95) translateY(1.5px)"/>
+            </Style>
+        </Style>
+
+        <Style Selector="Button.clearBtn">
+            <Setter Property="Background" Value="transparent"/>
+            <Setter Property="BorderBrush" Value="transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="3"
+                            Margin="3,0"
+                            RenderTransformOrigin="50%, 50%">
+                        <Border.Transitions>
+                            <Transitions>
+                                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1"/>
+                            </Transitions>
+                        </Border.Transitions>
+
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalAlignment="Center"
+                                          Opacity="0.7">
+                            <ContentPresenter.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.1"/>
+                                </Transitions>
+                            </ContentPresenter.Transitions>
+                        </ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ Border#PART_Border">
+                <Setter Property="RenderTransform" Value="scale(1.1)"/>
+            </Style>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="Background" Value="transparent"/>
+                <Setter Property="BorderBrush" Value="transparent"/>
+            </Style>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+        <Grid Grid.Column="0"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Center"
+              Margin="5,0,0,0"
+              ColumnDefinitions="*, Auto">
+
+            <TextBlock Grid.Column="0"
+                       FontSize="14"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding Workspace.CurrentPath, StringFormat='Папка: {0}'}">
+                <Run Text="&#xEC50;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12"/>
+                <Run Text="{Binding Workspace.CurrentPath, StringFormat='Папка: {0}'}" FontSize="14" FontWeight="SemiBold"/>
+            </TextBlock>
+
+            <Button Grid.Column="1"
+                    Content="Сканировать"
+                    Margin="8,0"
+                    Classes="accent"
+                    Command="{Binding Scanner.StartScanCommand}"/>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" Grid.Column="1" Margin="0,0,5,0" VerticalAlignment="Center">
+            <TextBox x:Name="SearhTextBox"
+                     Text="{Binding FileViewer.SearchBox.CurrentSearchText}"
+                     FontSize="14"
+                     PlaceholderText="Поиск по названию/тегу"
+                     VerticalAlignment="Stretch"
+                     VerticalContentAlignment="Center"
+                     Width="{Binding Width, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthConverter}, ConverterParameter=0.3}">
+                <TextBox.InnerLeftContent>
+                    <Button Content="&#xE735;"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            Classes="pinButton"
+                            Command="{Binding Workspace.SaveCurrentSearchCommand}"/>
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                    <Button Content="&#xE894;"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            Classes="clearBtn"
+                            Command="{Binding FileViewer.SearchBox.ClearSearchCommand}"/>
+                </TextBox.InnerRightContent>
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding FileViewer.SearchBox.TriggerSearchWithDebounceCommand}"/>
+                </TextBox.KeyBindings>
+            </TextBox>
+
+            <Button Content="&#xE721;" FontFamily="{StaticResource SymbolThemeFontFamily}"
+                    Grid.Column="1"
+                    Height="{Binding #SearhTextBox.Bounds.Height}"
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Classes="accent"
+                    Margin="5,0,0,0"
+                    Command="{Binding FileViewer.SearchBox.TriggerSearchWithDebounceCommand}"/>
+        </Grid>
+    </Grid>
+</UserControl>

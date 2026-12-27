@@ -35,3 +35,5 @@ Desktop.ini
 
 .idea/
 *.iml
+/Tagger.Core/core_project_dump.txt
+/Tagger.Desktop/desktop_project_dump.txt

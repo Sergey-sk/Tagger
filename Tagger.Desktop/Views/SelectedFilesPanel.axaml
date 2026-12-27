@@ -1,0 +1,226 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:model="using:Tagger.Core.Model"
+             xmlns:tagmanager="using:Tagger.Core.ViewModels.TagManager"
+             xmlns:converters="using:Tagger.Desktop.Converters"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.SelectedFilesPanel"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Resources>
+        <converters:WidthConverter x:Key="WidthConverter"/>
+        <converters:SizeConverter x:Key="SizeConverter"/>
+
+        <ControlTheme x:Key="HidePanelButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Opacity="0.7">
+                            <ContentPresenter.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                                </Transitions>
+                            </ContentPresenter.Transitions>
+                        </ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="RenderTransform" Value="translateX(3px)"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border#SlidingPanel">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransform" Value="translateX(100px)"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+        <Style Selector="Border#SlidingPanel.open">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="translateX(0px)"/>
+            <Setter Property="IsHitTestVisible" Value="True"/>
+        </Style>
+
+        <Style Selector="Border#PanelBorder:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border x:Name="SlidingPanel"
+            Background="{DynamicResource RightTagPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource RightTagPanelBorderBrush}"
+            BorderThickness="1"
+            BoxShadow="0 8 24 0 #45000000"
+            CornerRadius="8"
+            Padding="12,8"
+            Margin="0,15,10,15"
+            Width="{Binding Width, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthConverter}, ConverterParameter=0.25}"
+            Classes.open="{Binding InfoPanel.IsPanelOpen}">
+        <Border.Transitions>
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="CircularEaseOut"/>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+            </Transitions>
+        </Border.Transitions>
+
+        <Grid>
+            <Grid x:Name="PanelContentGrid" RowDefinitions="Auto, Auto, *">
+                <Grid>
+                    <Border BorderThickness="1"
+                            BorderBrush="{DynamicResource ControlStrongStrokeColorDisabledBrush}"
+                            Background="{DynamicResource LayerFillColorDefaultBrush}"
+                            Padding="8,7"
+                            CornerRadius="4">
+                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                            <TextBlock Grid.Column="0"
+                                       Grid.Row="0"
+                                       Text="{Binding FileViewer.Grid.SelectedFiles.Count, StringFormat='Выбрано файлов: {0}'}"/>
+
+                            <TextBlock Grid.Column="0"
+                                       Grid.Row="1"
+                                       Text="{Binding FileViewer.Grid.SelectedFilesSize, Converter={StaticResource SizeConverter}, StringFormat='Размер выбранных файлов: {0}'}"/>
+
+                            <Button Grid.Column="1"
+                                    Grid.Row="0"
+                                    Grid.RowSpan="2"
+                                    Margin="5,0,0,0"
+                                    Content="&#xE89F;"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="20"
+                                    HorizontalAlignment="Right"
+                                    Theme="{StaticResource HidePanelButton}"
+                                    Command="{Binding InfoPanel.CloseOpenPanelCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <Rectangle x:Name="selectionIndicator"
+                               Width="3"
+                               Height="20"
+                               RadiusX="1.5" RadiusY="1.5"
+                               Fill="{DynamicResource AccentFillColorDefaultBrush}"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"
+                               IsVisible="True"/>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Margin="0,5">
+                    <TextBlock Text="Быстрое добавление тега"/>
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBox x:Name="AddTextBox"
+                                 Grid.Column="0"
+                                 FontSize="14"
+                                 VerticalAlignment="Center"
+                                 VerticalContentAlignment="Center"
+                                 Padding="3,0,0,0"
+                                 Margin="0,5"
+                                 Text="{Binding InfoPanel.SearchTagNameText, UpdateSourceTrigger=PropertyChanged}"
+                                 PlaceholderText="Введите название тега"/>
+
+                        <Popup PlacementTarget="{Binding ElementName=AddTextBox}"
+                               Placement="Bottom"
+                               IsOpen="{Binding #SlidingPanel.DataContext.InfoPanel.IsSuggestionsOpen, Mode=TwoWay}"
+                               DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource ControlStrongStrokeColorDisabledBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    MaxHeight="200"
+                                    Width="{Binding #AddTextBox.Bounds.Width}"
+                                    Margin="0,2">
+                                <ListBox ItemsSource="{Binding #SlidingPanel.DataContext.InfoPanel.FilteredTags}"
+                                         SelectedItem="{Binding #SlidingPanel.DataContext.InfoPanel.SelectedTag, Mode=TwoWay}"
+                                         BorderThickness="0"
+                                         Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                            </Border>
+                        </Popup>
+
+                        <Button Grid.Column="1"
+                                Content="&#xE710;"
+                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                Height="{Binding Height, ElementName=AddTextBox}"
+                                Margin="5,0,5,0"
+                                ToolTip.Tip="Добавить тег ко всем выбранным файлам"
+                                Command="{Binding InfoPanel.AttachTagToFilesCommand}"
+                                CommandParameter="{Binding FileViewer.Grid.SelectedFiles}"/>
+                    </Grid>
+                </StackPanel>
+
+                <ScrollViewer x:Name="TagScrollViewer" Grid.Row="2" MaxHeight="400" VerticalAlignment="Top">
+                    <ItemsControl ItemsSource="{Binding InfoPanel.SharedTagsForSelection}" Theme="{StaticResource ScrollViewerItemsTheme}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="PanelBorder"
+                                        Height="30"
+                                        MaxWidth="150"
+                                        Background="Transparent"
+                                        BorderBrush="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="7,5,3,5"
+                                        Margin="3,3">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Name}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Name}"/>
+
+                                        <Button Grid.Column="1"
+                                                Content="&#xE711;"
+                                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                                FontSize="8"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                ToolTip.Tip="Открепить тег от всех выбранных файлов"
+                                                Command="{Binding #TagScrollViewer.DataContext.InfoPanel.DetachTagFromFileCommand}"
+                                                CommandParameter="{Binding AssignmentPayload}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.StatusBarView"
+             x:DataType="vm:MainViewModel">
+
+    <Border Background="Transparent"
+            Height="50"
+            BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}">
+        <Grid ColumnDefinitions="*, *" Width="{Binding Bounds.Width, RelativeSource={RelativeSource AncestorType=Border}}">
+            <Grid Grid.Column="0"
+                  ColumnDefinitions="Auto, 150, Auto"
+                  VerticalAlignment="Center"
+                  Margin="15,0,0,0">
+
+                <TextBlock Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Text="{Binding Scanner.ProgressStatus}"
+                           FontSize="12"/>
+
+                <ProgressBar Grid.Column="1"
+                             Height="4"
+                             MinWidth="130"
+                             Margin="5,0"
+                             IsIndeterminate="True"
+                             VerticalAlignment="Center"
+                             IsVisible="{Binding Scanner.IsScaning}"/>
+
+                <Button Grid.Column="2"
+                        Content="Отменить сканирование"
+                        Command="{Binding Scanner.StartScanCancelCommand}"
+                        Classes="accent"
+                        IsVisible="{Binding Scanner.IsScaning}"/>
+            </Grid>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Right"
+                        Margin="0,0,10,0">
+
+                <TextBlock Text="{Binding FileViewer.Grid.Files.Count, StringFormat='Всего файлов {0}'}"
+                           VerticalAlignment="Center"
+                           FontSize="12"/>
+
+                <Border Width="1" Height="12" Margin="12,0"
+                        Background="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                        VerticalAlignment="Center"/>
+
+                <TextBlock Text="{Binding FileViewer.Grid.SelectedFiles.Count, StringFormat='Выбрано: {0}'}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,25,0"
+                           FontSize="12"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

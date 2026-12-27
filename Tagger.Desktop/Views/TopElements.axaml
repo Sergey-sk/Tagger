@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:model="using:Tagger.Core.Model"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.TopElements"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.remove-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="RenderTransform" Value="scale(1.0) translateY(0px)"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="RenderTransform" Value="scale(1.15)"/>
+            </Style>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            </Style>
+        </Style>
+
+        <Style Selector="ListBoxItem">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Margin" Value="4,1"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4">
+
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                                </Transitions>
+                            </Border.Transitions>
+
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style Selector="^:pointerover:not(:selected) /template/ Border#ItemBorder">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorSecondaryBrush}"/>
+            </Style>
+
+            <Style Selector="^:selected /template/ Border#ItemBorder">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorSecondaryBrush}"/>
+            </Style>
+
+            <Style Selector="^:pointerover Button.remove-btn, ^:selected Button.remove-btn">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!--QuickAccess-->
+        <DataTemplate x:Key="QuickAccessData">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock VerticalAlignment="Center" Text="&#xE915;"
+                           FontFamily="{StaticResource SymbolThemeFontFamily}"/>
+                <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!--SavedSearch-->
+        <DataTemplate x:Key="SavedSearchData" x:DataType="model:SavedSearch">
+            <Grid ColumnDefinitions="*, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock VerticalAlignment="Center" Text="&#xE915;"
+                               FontFamily="{StaticResource SymbolThemeFontFamily}"/>
+                    <TextBlock Text="{Binding QueryText}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Classes="remove-btn"
+                        Content="&#xE74D;"
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Workspace.RemoveSavedSearchCommand}"
+                        CommandParameter="{Binding}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto, *, Auto, *">
+
+        <TextBlock FontSize="16" VerticalAlignment="Center" Padding="10,3">
+            <Run Text="&#xE838;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12"/>
+            <Run Text="Быстрый доступ" FontSize="14" FontWeight="SemiBold"/>
+        </TextBlock>
+
+        <ListBox Grid.Row="1"
+                 Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 Classes="quick-access"
+                 ItemsSource="{Binding Workspace.QuickAccess}"
+                 SelectedItem="{Binding Workspace.SelectedQuickAccessPath}"
+                 ItemTemplate="{StaticResource QuickAccessData}"/>
+
+        <TextBlock Grid.Row="2" FontSize="16" VerticalAlignment="Center" Padding="10,3">
+            <Run Text="&#xE840;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12"/>
+            <Run Text="Сохраненный поиск" FontSize="14" FontWeight="SemiBold"/>
+        </TextBlock>
+
+        <ListBox Grid.Row="3"
+                 Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 Classes="saved-search"
+                 ItemsSource="{Binding Workspace.SavedSearch}"
+                 SelectedItem="{Binding Workspace.SelectedSavedSearch}"
+                 ItemTemplate="{StaticResource SavedSearchData}"/>
+    </Grid>
+</UserControl>

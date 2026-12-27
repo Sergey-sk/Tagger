@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.TitleBarView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Menu > MenuItem /template/ Popup#PART_Popup">
+            <Setter Property="HorizontalOffset" Value="-10"/>
+            <Setter Property="VerticalOffset" Value="4"/>
+            <Setter Property="Placement" Value="BottomEdgeAlignedLeft"/>
+        </Style>
+
+        <Style Selector="MenuItem > MenuItem /template/ Popup#PART_Popup">
+            <Setter Property="Placement" Value="RightEdgeAlignedTop"/>
+            <Setter Property="HorizontalOffset" Value="-8"/>
+            <Setter Property="VerticalOffset" Value="-4"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Height="32"
+          ColumnDefinitions="Auto, Auto, *">
+
+        <TextBlock Text="&#xE1CB;"
+                   FontFamily="Segoe Fluent Icons"
+                   FontSize="14"
+                   VerticalAlignment="Center"
+                   Margin="10,0"
+                   ToolTip.Tip="Tagger"/>
+
+        <Menu Grid.Column="1"
+              Background="Transparent"
+              VerticalAlignment="Center"
+              Margin="0">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Выбрать папку" InputGesture="Ctrl+O"
+                          Command="{Binding Workspace.ChooseFolderCommand}"/>
+                <MenuItem Header="Сканировать"
+                          Command="{Binding Scanner.StartScanCommand}"/>
+            </MenuItem>
+            <MenuItem Header="Настройки">
+                <MenuItem Header="Тема">
+                    <MenuItem Header="Светлая"
+                              ToggleType="Radio"
+                              GroupName="ThemeGroup"
+                              IsChecked="{Binding IsLightTheme}"
+                              CommandParameter="Light"
+                              Command="{Binding ChangeThemeCommand}"/>
+
+                    <MenuItem Header="Темная"
+                              ToggleType="Radio"
+                              GroupName="ThemeGroup"
+                              IsChecked="{Binding IsDarkTheme}"
+                              CommandParameter="Dark"
+                              Command="{Binding ChangeThemeCommand}"/>
+
+                    <MenuItem Header="Как в системе"
+                              ToggleType="Radio"
+                              GroupName="ThemeGroup"
+                              IsChecked="{Binding IsDefaultTheme}"
+                              CommandParameter="System"
+                              Command="{Binding ChangeThemeCommand}"/>
+                </MenuItem>
+                <MenuItem Header="Фоновое сканирование">
+                    <MenuItem Header="Интервал Запуска">
+                        <MenuItem Header="15 мин."
+                                  ToggleType="Radio"
+                                  IsChecked="{Binding Is15Minutes}"
+                                  Command="{Binding ChangeBackgroundScanTimeCommand}"
+                                  CommandParameter="15"/>
+                        <MenuItem Header="30 мин."
+                                  ToggleType="Radio"
+                                  IsChecked="{Binding Is30Minutes}"
+                                  Command="{Binding ChangeBackgroundScanTimeCommand}"
+                                  CommandParameter="30"/>
+                        <MenuItem Header="60 мин."
+                                  ToggleType="Radio"
+                                  IsChecked="{Binding Is60Minutes}"
+                                  Command="{Binding ChangeBackgroundScanTimeCommand}"
+                                  CommandParameter="60"/>
+                    </MenuItem>
+                </MenuItem>
+            </MenuItem>
+        </Menu>
+
+        <Grid Grid.Column="2"/>
+    </Grid>
+</UserControl>

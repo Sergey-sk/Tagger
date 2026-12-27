@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Windows;
 using Tagger.model;
 
 namespace Tagger.viewmodel.FileViewModels

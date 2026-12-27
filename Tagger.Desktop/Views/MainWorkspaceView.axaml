@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="using:Tagger.Desktop.Converters"
+             xmlns:dd="using:Tagger.Desktop.DragDrop"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.MainWorkspaceView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Resources>
+        <converters:SizeConverter x:Key="SizeConverter"/>
+
+        <ContextMenu x:Key="FileRowContextMenu" x:DataType="vm:FileViewModels.FileItemViewModel">
+            <MenuItem Header="Открыть"
+                      Command="{Binding OpenFileCommand}"/>
+            <MenuItem Header="Открепить все теги"
+                      Command="{Binding #filesTableView.((vm:MainViewModel)DataContext).FileViewer.Grid.DetachTagsFromFileCommand}"
+                      CommandParameter="{Binding}"/>
+        </ContextMenu>
+
+        <!--<DataTemplate x:Key="FileDragTemplate">
+        <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+        BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="4"
+        Padding="8,4">
+        <StackPanel Orientation="Horizontal">
+        <TextBlock Text="&#xE8A5;"
+        FontFamily="{StaticResource SymbolThemeFontFamily}"
+        VerticalAlignment="Center"/>
+
+        <TextBlock Text="{Binding Count, StringFormat=' ({0})'}"
+        VerticalAlignment="Center"
+        Margin="5,0,0,0"
+        FontWeight="Bold"/>
+        </StackPanel>
+        </Border>
+        </DataTemplate>-->
+
+        <ControlTheme x:Key="OpenPanelButton" TargetType="Button">
+            <Setter Property="IsVisible" Value="{Binding !InfoPanel.IsPanelOpen}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="RenderTransform" Value="translateX(0px)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Opacity="0.7">
+                            <ContentPresenter.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                                </Transitions>
+                            </ContentPresenter.Transitions>
+                        </ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="0.7"/>
+            </Style>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="RenderTransform" Value="translateX(-3px)"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBox.filters-textBlock">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        </Style>
+
+        <!--TableView-->
+        <Style Selector="TableView">
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style Selector="TableViewColumnHeader">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
+        </Style>
+
+        <Style Selector="TableViewRow">
+            <Setter Property="Padding" Value="0,6"/>
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="ContextMenu" Value="{StaticResource FileRowContextMenu}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="RootBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Border x:Name="SelectionPill"
+                                    Width="3"
+                                    Height="0"
+                                    Opacity="0"
+                                    CornerRadius="1.5"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Margin="2,0"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                                        <DoubleTransition Property="Height" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+                                    </Transitions>
+                                </Border.Transitions>
+                            </Border>
+
+                            <TableViewCellsPresenter x:Name="PART_CellsPresenter"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorSecondaryBrush}"/>
+            </Style>
+
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}"/>
+            </Style>
+
+            <Style Selector="^:selected /template/ Border#SelectionPill">
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="Height" Value="16"/>
+            </Style>
+
+            <Style Selector="^:selected:pointerover">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorSecondaryBrush}"/>
+            </Style>
+        </Style>
+        <!--TableView-->
+    </UserControl.Styles>
+
+    <Border Margin="10"
+            CornerRadius="4">
+        <Grid Margin="0,0,10,0" RowDefinitions="Auto, *">
+            <DockPanel Margin="0,5">
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Padding="10,3">
+                    <Run Text="&#xE71C;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12"/>
+                    <Run Text="Текущий фильтр: "/>
+                </TextBlock>
+                <TextBlock DockPanel.Dock="Left"
+                           Classes="filters-textBlock"
+                           Text="{Binding TagManager.TagSelectionFilter.CurrentFilterStr, Mode=OneWay}"
+                           TextWrapping="Wrap"/>
+
+                <Button DockPanel.Dock="Right"
+                        Content="&#xE8A0;"
+                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                        FontSize="20"
+                        HorizontalAlignment="Right"
+                        Theme="{StaticResource OpenPanelButton}"
+                        Command="{Binding InfoPanel.CloseOpenPanelCommand}"/>
+            </DockPanel>
+
+            <TableView x:Name="filesTableView"
+                       Grid.Row="1"
+                       ItemsSource="{Binding FileViewer.Grid.Files}"
+                       SelectedItems="{Binding FileViewer.Grid.SelectedFiles}"
+                       SelectionMode="Multiple"
+                       HorizontalAlignment="Stretch"
+                       dd:DragDropHelper.DragSource="{Binding FileViewer.FileDragHandler}"
+                       dd:DragDropHelper.DropTarget="{Binding FileViewer.FileDropHandler}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                       DoubleTapped="FilesTableView_DoubleTapped">
+
+                <TableView.Columns>
+                    <TableViewColumn Header="Имя" Width="*">
+                        <TableViewColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:FileViewModels.FileItemViewModel">
+                                <TextBlock Text="{Binding Name}"
+                                           ToolTip.Tip="{Binding Path}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </TableViewColumn.CellTemplate>
+                    </TableViewColumn>
+
+                    <TableViewColumn Header="Размер"
+                                     Binding="{Binding Size, Converter={StaticResource SizeConverter}}"
+                                     Width="Auto"/>
+
+                    <TableViewColumn Header="Дата изменения"
+                                     Binding="{Binding LastModified, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"
+                                     Width="Auto"/>
+
+                    <TableViewColumn Header="Теги" Width="2*">
+                        <TableViewColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:FileViewModels.FileItemViewModel">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ItemsControl ItemsSource="{Binding TopTags}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TagManager.TagItemViewModel">
+                                                <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="6,3"
+                                                        Margin="3,0">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <TextBlock Text="{Binding RemainingTagsCount, StringFormat='+ {0}'}"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Center"
+                                               IsVisible="{Binding HasMoreTags}"
+                                               Margin="5,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </TableViewColumn.CellTemplate>
+                    </TableViewColumn>
+                </TableView.Columns>
+            </TableView>
+        </Grid>
+    </Border>
+</UserControl>

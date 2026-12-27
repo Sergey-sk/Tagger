@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tagger.Core.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Tagger.Desktop.Views.InfoBar"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.action-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ Border#PART_Border">
+                <Setter Property="Background" Value="{DynamicResource InfoBarBackgroundButtonBrush}"/>
+            </Style>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource InfoBarTextBrush}"/>
+                <Setter Property="Background" Value="transparent"/>
+            </Style>
+        </Style>
+    </UserControl.Styles>
+    
+    <Grid x:Name="InfoBarGrid"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Bottom"
+          Margin="16,16,10,54"
+          Panel.ZIndex="100"
+          IsVisible="{Binding InfoBar.IsInfoBarOpen}"
+          PointerEntered="OnPointerEntered"
+          PointerExited="OnPointerExited">
+
+        <Border Background="{DynamicResource InfoBarBackgroundBrush}"
+                BorderBrush="{DynamicResource InfoBarBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16,12"
+                BoxShadow="0 4 15 0 #59000000">
+
+            <Grid RowDefinitions="*, Auto">
+                <StackPanel Orientation="Horizontal"
+                        Grid.Row="0">
+
+                    <TextBlock Text="&#xEA1F;"
+                               FontFamily="{StaticResource SymbolThemeFontFamily}"
+                               FontSize="16"
+                               Foreground="{DynamicResource InfoBarIconBrush}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
+                    <TextBlock Text="{Binding InfoBar.Title}"
+                               Foreground="{DynamicResource InfoBarTextBrush}"
+                               VerticalAlignment="Center"
+                               Margin="10"/>
+
+                    <Button Content="&#xE711;"
+                            Classes="action-btn"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            Foreground="{DynamicResource InfoBarCloseBrush}"
+                            Padding="5,3"
+                            Command="{Binding InfoBar.DiscardFileChangesCommand}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal"
+                            Grid.Row="1"
+                            HorizontalAlignment="Right"
+                            Margin="0,10,0,0">
+
+                    <Button Content="Обновить"
+                            Classes="action-btn"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource InfoBarTextBrush}"
+                            Padding="10,5"
+                            Command="{Binding InfoBar.UpdateFileChangesCommand}"/>
+
+                    <Button Content="Отмена"
+                            Classes="action-btn"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource InfoBarCloseBrush}"
+                            Padding="10,5"
+                            Command="{Binding InfoBar.DiscardFileChangesCommand}"/>
+                </StackPanel>
+
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
