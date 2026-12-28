@@ -86,8 +86,7 @@ public partial class App : Application
 
         using (var context = contextFactory.CreateDbContext())
         {
-            //context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            context.Database.Migrate();
         }
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
